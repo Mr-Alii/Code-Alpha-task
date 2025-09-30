@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>To-Do List</title>
+  <style>
+    body {
+      font-family: "Segoe UI", Tahoma, sans-serif;
+      background: linear-gradient(135deg, #007bff, #00d4ff);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+    .card {
+      background: #fff;
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+      text-align: center;
+      width: 400px;
+    }
+    h2 {
+      margin-bottom: 20px;
+      color: #007bff;
+    }
+    input {
+      width: 70%;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+    button {
+      padding: 10px 14px;
+      border: none;
+      border-radius: 8px;
+      background: #007bff;
+      color: white;
+      font-size: 14px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    button:hover {
+      background: #0056b3;
+    }
+    ul {
+      list-style: none;
+      padding: 0;
+      margin-top: 20px;
+      text-align: left;
+    }
+    li {
+      background: #f9f9f9;
+      padding: 12px;
+      margin-bottom: 10px;
+      border-radius: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+    li.completed span {
+      text-decoration: line-through;
+      color: gray;
+    }
+    .actions button {
+      margin-left: 5px;
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 6px;
+    }
+    .edit { background: #ffc107; color: white; }
+    .delete { background: #dc3545; color: white; }
+    footer {
+      margin-top: 20px;
+      font-size: 12px;
+      color: #666;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>To-Do List</h2>
+    <input type="text" id="taskInput" placeholder="Enter task...">
+    <button id="addBtn">Add</button>
+    <ul id="taskList"></ul>
+    <footer>Developed by Muhammad Ali</footer>
+  </div>
+
+  <script>
+    const taskInput = document.getElementById("taskInput");
+    const addBtn = document.getElementById("addBtn");
+    const taskList = document.getElementById("taskList");
+
+    window.onload = loadTasks;
+    addBtn.addEventListener("click", addTask);
+
+    function addTask() {
+      const task = taskInput.value.trim();
+      if (task === "") return;
+
+      createTaskElement(task);
+      saveTask(task);
+      taskInput.value = "";
+    }
+
+    function createTaskElement(task, completed = false) {
+      const li = document.createElement("li");
+      if (completed) li.classList.add("completed");
+      li.innerHTML = `
+        <span>${task}</span>
+        <div class="actions">
+          <button class="edit">Edit</button>
+          <button class="delete">Delete</button>
+        </div>
+      `;
+
+      li.querySelector("span").addEventListener("click", () => {
+        li.classList.toggle("completed");
+        updateLocalStorage();
+      });
+
+      li.querySelector(".edit").addEventListener("click", () => {
+        const newTask = prompt("Edit task:", li.firstChild.textContent);
+        if (newTask) {
+          li.firstChild.textContent = newTask;
+          updateLocalStorage();
+        }
+      });
+
+      li.querySelector(".delete").addEventListener("click", () => {
+        li.remove();
+        updateLocalStorage();
+      });
+
+      taskList.appendChild(li);
+    }
+
+    function saveTask(task) {
+      let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+      tasks.push({ text: task, completed: false });
+      localStorage.setItem("tasks", JSON.stringify(tasks));
+    }
+
+    function updateLocalStorage() {
+      let tasks = [];
+      taskList.querySelectorAll("li").forEach(li => {
+        tasks.push({
+          text: li.firstChild.textContent,
+          completed: li.classList.contains("completed")
+        });
+      });
+      localStorage.setItem("tasks", JSON.stringify(tasks));
+    }
+
+    function loadTasks() {
+      let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+      tasks.forEach(task => createTaskElement(task.text, task.completed));
+    }
+  </script>
+</body>
+</html>
